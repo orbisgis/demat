@@ -1,0 +1,30 @@
+Manifest-Version: 1.0
+Bnd-LastModified: 1794150868813
+Build-Jdk: 11.0.27
+Built-By: ebocher
+Bundle-Description: Demat is breton word to said "Hello". Demat is libra
+ ry to run Vega-lite specifications.
+Bundle-DocURL: https://www.labsticc.fr
+Bundle-License: http://www.gnu.org/licenses/lgpl-3.0.html
+Bundle-ManifestVersion: 2
+Bundle-Name: demat
+Bundle-SymbolicName: org.orbisgis.demat
+Bundle-Vendor: Lab-STICC - CNRS UMR 6285
+Bundle-Version: 1.0.2.SNAPSHOT
+Created-By: Apache Maven Bundle Plugin
+Export-Package: org.orbisgis.demat;uses:="com.caoccao.javet.exceptions,c
+ om.caoccao.javet.interop,com.fasterxml.jackson.core,com.fasterxml.jacks
+ on.databind,com.fasterxml.jackson.databind.ser.std,com.kitfox.svg,org.o
+ rbisgis.data.api.dataset";version="1.0.2"
+Import-Package: com.caoccao.javet.enums,com.caoccao.javet.exceptions,com
+ .caoccao.javet.interop,com.caoccao.javet.interop.engine,com.caoccao.jav
+ et.interop.executors,com.caoccao.javet.values,com.caoccao.javet.values.
+ reference,com.fasterxml.jackson.core;version="[2.21,3)",com.fasterxml.j
+ ackson.databind;version="[2.21,3)",com.fasterxml.jackson.databind.modul
+ e;version="[2.21,3)",com.fasterxml.jackson.databind.ser.std;version="[2
+ .21,3)",com.kitfox.svg,j2html;version="[1.5,2)",j2html.tags;version="[1
+ .5,2)",j2html.tags.specialized;version="[1.5,2)",javax.imageio,org.h2gi
+ s.utilities.jts_utils;version="[2.2,3)",org.locationtech.jts.geom;versi
+ on="[1.20,2)",org.orbisgis.data.api.dataset;version="[2.1,3)"
+Require-Capability: osgi.ee;filter:="(&(osgi.ee=JavaSE)(version=11))"
+Tool: Bnd-5.1.1.202006162103
