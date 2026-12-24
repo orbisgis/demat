@@ -18,10 +18,6 @@
             <artifactId>svgSalamander</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.j2html</groupId>
-            <artifactId>j2html</artifactId>
-        </dependency>
-        <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-core</artifactId>
         </dependency>
@@ -33,9 +29,12 @@
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-annotations</artifactId>
         </dependency>
+        <!-- Optional: only to put the tables of orbisdata (ITable) in the specifications. An application passing
+             ITable has it already; the others do not download it -->
         <dependency>
             <groupId>org.orbisgis.data</groupId>
             <artifactId>data-api</artifactId>
+            <optional>true</optional>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
@@ -46,4 +45,19 @@
             <artifactId>junit-jupiter-engine</artifactId>
         </dependency>
     </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.felix</groupId>
+                <artifactId>maven-bundle-plugin</artifactId>
+                <configuration>
+                    <instructions>
+                        <!-- orbisdata and H2GIS are optional (tables of orbisdata) -->
+                        <Import-Package>org.orbisgis.data.*;resolution:=optional,org.h2gis.*;resolution:=optional,*</Import-Package>
+                    </instructions>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
 </project>

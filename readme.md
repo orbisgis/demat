@@ -18,6 +18,9 @@ Demat uses the excellent [JAVET](https://github.com/caoccao/Javet) library to ex
 `demat-core` is enough to build the specifications and to display them in a browser: a light dependency for an
 application having its own display (a web view...).
 
+The tables of [orbisdata](https://github.com/orbisgis/orbisdata) (`ITable`) can be used as data of the
+specifications: orbisdata is an optional dependency, the applications using it have it already.
+
 ## Native libraries of Javet
 
 Javet runs V8 with a native library, one per system (`javet-node-<os>-<arch>`). `demat` declares the ones of Linux and

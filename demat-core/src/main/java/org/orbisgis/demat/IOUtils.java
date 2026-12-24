@@ -45,12 +45,9 @@
 package org.orbisgis.demat;
 
 import com.kitfox.svg.SVGException;
-import j2html.tags.UnescapedText;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
-
-import static j2html.TagCreator.*;
 
 /**
  * @author Erwan Bocher, CNRS 2023-2024
@@ -145,20 +142,44 @@ public class IOUtils{
                 return null;
             }
         }
-        StringBuilder vega_embed = new StringBuilder("vegaEmbed('#").append("demat").append("',");
-        vega_embed.append(json).append(",{renderer: 'svg',downloadFileName :'").append("demat_chart").append("'}).catch(console.error);");
-        UnescapedText body = join(div().withId("demat"), script(rawHtml(vega_embed.toString())));
-        FileWriter fileWriter = new FileWriter(outputHTML);
-        html(
-                head(
-                        meta().withCharset("UTF-8"),
-                        script().withSrc(jsDirectory + File.separator + FileUtils.JS_FOLDER + File.separator + FileUtils.JS_FILES[0]),
-                        script().withSrc(jsDirectory + File.separator + FileUtils.JS_FOLDER + File.separator + FileUtils.JS_FILES[1]),
-                        script().withSrc(jsDirectory + File.separator + FileUtils.JS_FOLDER + File.separator + FileUtils.JS_FILES[2])
-                ),
-                body(body)
-        ).render(fileWriter);
-        fileWriter.close();
+        try (Writer writer = new OutputStreamWriter(new FileOutputStream(outputHTML), StandardCharsets.UTF_8)) {
+            writer.write(htmlPage(json, new File(jsDirectory, FileUtils.JS_FOLDER)));
+        }
         return outputHTML.getAbsolutePath();
+    }
+
+    /**
+     * The HTML page displaying a vega-lite spec with vega-embed
+     *
+     * @param json the vega-lite spec
+     * @param jsFolder the folder of the vega libraries
+     * @return the page
+     */
+    static String htmlPage(String json, File jsFolder) {
+        StringBuilder page = new StringBuilder(json.length() + 512);
+        page.append("<!DOCTYPE html>\n<html>\n<head>\n<meta charset=\"UTF-8\">\n");
+        for (String library : FileUtils.JS_FILES) {
+            // A file URL: a path is not a valid address on Windows (back slashes)
+            page.append("<script src=\"").append(escapeAttribute(new File(jsFolder, library).toURI().toString()))
+                    .append("\"></script>\n");
+        }
+        page.append("</head>\n<body>\n<div id=\"demat\"></div>\n<script>\n")
+                .append("vegaEmbed('#demat', ").append(escapeScript(json))
+                .append(", {renderer: 'svg', downloadFileName: 'demat_chart'}).catch(console.error);\n")
+                .append("</script>\n</body>\n</html>\n");
+        return page.toString();
+    }
+
+    /**
+     * Escape a JSON text written in a script element: "&lt;/script&gt;" or "&lt;!--" in a value would end the
+     * script. '&lt;' can only be in the strings of a JSON text, where \\u003c is the same character; the line
+     * separators U+2028 and U+2029 are escaped for the old JavaScript engines.
+     */
+    static String escapeScript(String json) {
+        return json.replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029");
+    }
+
+    private static String escapeAttribute(String value) {
+        return value.replace("&", "&amp;").replace("\"", "&quot;").replace("<", "&lt;");
     }
 }

@@ -10,3 +10,8 @@
   `JavetException`)
 - The published jar is no more replaced by a jar with all the dependencies (maven-assembly-plugin removed)
 - SVG files are written in UTF-8
+- orbisdata (`data-api`) is an optional dependency of `demat-core`: the tables of orbisdata (`ITable`) in the
+  specifications are serialized only when it is in the classpath (an application passing `ITable` has it)
+- The HTML export writes the page without j2html (dependency removed): a `<!DOCTYPE html>` page in UTF-8, the
+  libraries referenced with `file:` URLs (valid on Windows), the spec escaped in the script (a `</script>` in a
+  title or a value no more breaks the page)

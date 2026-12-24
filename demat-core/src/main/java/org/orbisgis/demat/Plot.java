@@ -46,7 +46,6 @@ package org.orbisgis.demat;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
-import org.orbisgis.data.api.dataset.ITable;
 
 import java.io.File;
 import java.io.IOException;
@@ -155,16 +154,18 @@ public class Plot {
     }
 
     /**
-     * Get the jackson object to map POJO to json
+     * Get the jackson object to map POJO to json: the local files, and the tables of orbisdata (ITable) when
+     * data-api is in the classpath
      *
-     * @return
+     * @return the object mapper
      */
     static ObjectMapper getJSONMapper() {
         if (jsonMapper == null) {
             jsonMapper = new ObjectMapper();
-            SimpleModule tableModule = new SimpleModule();
-            tableModule.addSerializer(ITable.class, new TableSerializer());
-            jsonMapper.registerModule(tableModule);
+            // The tables of orbisdata (ITable), when data-api is in the classpath (optional dependency)
+            if (TableModule.isAvailable()) {
+                jsonMapper.registerModule(TableModule.create());
+            }
             SimpleModule localFileModule = new SimpleModule();
             localFileModule.addSerializer(LocalFile.class, new LocalFileSerializer());
             jsonMapper.registerModule(localFileModule);

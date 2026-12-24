@@ -24,7 +24,6 @@
         <maven.compiler.release>${java-version}</maven.compiler.release>
 
         <!-- Dependencies versions -->
-        <j2html-version>1.5.0</j2html-version>
         <orbisdata-version>2.1.3-SNAPSHOT</orbisdata-version>
         <svgSalamander.version>1.1.4</svgSalamander.version>
         <jackson-core-version>2.21.0</jackson-core-version>
@@ -83,11 +82,6 @@
                 <groupId>com.formdev</groupId>
                 <artifactId>svgSalamander</artifactId>
                 <version>${svgSalamander.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.j2html</groupId>
-                <artifactId>j2html</artifactId>
-                <version>${j2html-version}</version>
             </dependency>
             <dependency>
                 <groupId>com.fasterxml.jackson.core</groupId>
