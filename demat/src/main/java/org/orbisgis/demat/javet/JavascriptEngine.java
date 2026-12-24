@@ -42,7 +42,7 @@
  * or contact directly:
  * info_at_ orbisgis.org
  */
-package org.orbisgis.demat;
+package org.orbisgis.demat.javet;
 
 import com.caoccao.javet.exceptions.JavetException;
 import com.caoccao.javet.interop.V8Guard;
@@ -54,10 +54,15 @@ import com.caoccao.javet.values.V8Value;
 import com.caoccao.javet.values.reference.V8ValueObject;
 import com.caoccao.javet.values.reference.V8ValuePromise;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.orbisgis.demat.FileUtils;
+import org.orbisgis.demat.SvgRasterizer;
 import com.kitfox.svg.SVGException;
 
 import java.io.File;
-import java.io.FileWriter;
+import java.io.FileOutputStream;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
 import java.io.IOException;
 
 /**
@@ -123,91 +128,72 @@ public class JavascriptEngine {
     }
 
     /**
-     * Save the vega-lite chart in a SVG file
+     * Render the vega-lite chart as SVG
      *
-     * @param outputFile the file to store the result
-     * @return the absolute path of the file
+     * @param json the vega-lite spec
+     * @return the SVG document
+     * @throws JavetException if the javascript cannot be run
      */
-    public String saveSVG(String json, File outputFile, boolean delete) throws JavetException, IOException {
-        if (outputFile.exists()) {
-            if (delete) {
-                outputFile.delete();
-            }
-        }
-        boolean success = false;
+    public synchronized String toSVG(String json) throws JavetException {
         try (V8ValueObject v8ValueObject = v8Runtime.createV8ValueObject()) {
             v8Runtime.getGlobalObject().set("jsonFile", v8ValueObject);
         }
         v8Runtime.getGlobalObject().set("jsonFile", json);
-
-        try (V8ValuePromise v8ValuePromise = v8Runtime.getExecutor(
-                "svg();").execute()) {
+        try (V8ValuePromise v8ValuePromise = v8Runtime.getExecutor("svg();").execute()) {
             v8Runtime.await();
             if (v8ValuePromise.isFulfilled()) {
                 V8Value result = v8ValuePromise.getResult();
-                try {
-                    FileWriter fileWriter = new FileWriter(outputFile);
-                    fileWriter.write(result.toString());
-                    fileWriter.close();
-                    success = true;
-                } catch (IOException e) {
-                    v8Runtime.getGlobalObject().delete("jsonFile");
-                    throw new RuntimeException(e);
-                }
+                return result.toString();
             }
+            throw new RuntimeException("Cannot render the chart as SVG");
+        } finally {
+            v8Runtime.getGlobalObject().delete("jsonFile");
         }
-        v8Runtime.getGlobalObject().delete("jsonFile");
-        if (!success) {
-            throw new RuntimeException("Cannot save the SVG file");
+    }
+
+    /**
+     * Save the vega-lite chart in a SVG file
+     *
+     * @param json the vega-lite spec
+     * @param outputFile the file to store the result
+     * @param delete true to replace an existing file
+     * @return the absolute path of the file
+     */
+    public String saveSVG(String json, File outputFile, boolean delete) throws JavetException, IOException {
+        if (outputFile.exists() && delete) {
+            outputFile.delete();
+        }
+        String svg = toSVG(json);
+        try (Writer writer = new OutputStreamWriter(new FileOutputStream(outputFile), StandardCharsets.UTF_8)) {
+            writer.write(svg);
         }
         return outputFile.getAbsolutePath();
     }
-
 
     /**
      * Save the vega-lite chart in a PNG file
      *
-     * @param outputFile
      * @param vega_spec the input vega spec
      * @param outputFile the file to store the result
+     * @param delete true to replace an existing file
+     * @param ratio the scale of the image
      * @return the absolute path of the file
      */
     public String savePNG(String vega_spec, File outputFile, boolean delete, float ratio) throws JavetException {
-        if (outputFile.exists()) {
-            if (delete) {
-                outputFile.delete();
-            }
+        if (outputFile.exists() && delete) {
+            outputFile.delete();
         }
-        boolean success = false;
-        try (V8ValueObject v8ValueObject = v8Runtime.createV8ValueObject()) {
-            v8Runtime.getGlobalObject().set("jsonFile", v8ValueObject);
-        }
-        v8Runtime.getGlobalObject().set("jsonFile", vega_spec);
-
-        try (V8ValuePromise v8ValuePromise = v8Runtime.getExecutor(
-                "svg();").execute()) {
-            v8Runtime.await();
-            if (v8ValuePromise.isFulfilled()) {
-                V8Value result = v8ValuePromise.getResult();
-                try {
-                    SvgRasterizer svgRasterizer =  new SvgRasterizer();
-                    svgRasterizer.save(result.toString(), ratio, outputFile);
-                    success = true;
-                } catch (IOException | SVGException e) {
-                    v8Runtime.getGlobalObject().delete("jsonFile");
-                    throw new RuntimeException(e);
-                }
-            }
-        }
-        v8Runtime.getGlobalObject().delete("jsonFile");
-        if (!success) {
-            throw new RuntimeException("Cannot save the PNG file");
+        String svg = toSVG(vega_spec);
+        try {
+            new SvgRasterizer().save(svg, ratio, outputFile);
+        } catch (IOException | SVGException e) {
+            throw new RuntimeException("Cannot save the PNG file", e);
         }
         return outputFile.getAbsolutePath();
     }
 
 
-    public void setDirectory(String jsDirectory) throws JavetException, IOException {
+    public synchronized void setDirectory(String jsDirectory) throws JavetException, IOException {
         if (!this.jsDirectory.equals(jsDirectory)) {
             this.jsDirectory = jsDirectory;
             initV8Engine();

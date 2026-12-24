@@ -57,7 +57,7 @@ def libs = ["vega":"https://cdn.jsdelivr.net/npm/vega@6",
 
 
 libs.each {it->
-    File output = new File("/home/ebocher/Autres/codes/new_demat/demat/src/main/resources/org/orbisgis/demat/${it.key}.js")
+    File output = new File("/home/ebocher/Autres/codes/new_demat/demat/demat-core/src/main/resources/org/orbisgis/demat/${it.key}.js")
     output.delete()
     URL url = new URL(it.value)
     url.withInputStream { is->

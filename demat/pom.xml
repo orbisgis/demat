@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>org.orbisgis</groupId>
+        <artifactId>demat-parent</artifactId>
+        <version>1.0.2-SNAPSHOT</version>
+    </parent>
+    <!-- Same artifact as until 1.0.1: @Grab('org.orbisgis:demat') keeps working -->
+    <artifactId>demat</artifactId>
+    <packaging>bundle</packaging>
+    <name>demat</name>
+    <description>demat with the Javet engine: the SVG and PNG exports run vega-lite in the V8 engine of Javet. Declares
+        the native libraries of Javet for Linux and Windows (x86_64).</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.orbisgis</groupId>
+            <artifactId>demat-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.caoccao.javet</groupId>
+            <artifactId>javet</artifactId>
+        </dependency>
+        <!-- Native libraries of Javet: exclude them and add the one of the system to download less, or the one of
+             another system (javet-node-macos-arm64, javet-node-linux-arm64...) -->
+        <dependency>
+            <groupId>com.caoccao.javet</groupId>
+            <artifactId>javet-node-linux-x86_64</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.caoccao.javet</groupId>
+            <artifactId>javet-node-windows-x86_64</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.groovy</groupId>
+            <artifactId>groovy</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-engine</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.orbisgis.data</groupId>
+            <artifactId>h2gis</artifactId>
+        </dependency>
+    </dependencies>
+</project>

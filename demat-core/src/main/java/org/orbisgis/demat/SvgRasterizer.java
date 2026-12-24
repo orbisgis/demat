@@ -187,7 +187,7 @@ public class SvgRasterizer {
      * @throws SVGException
      * @throws IOException
      */
-    void save(String svg, final float ratio, File outputFile) throws SVGException, IOException {
+    public void save(String svg, final float ratio, File outputFile) throws SVGException, IOException {
         BufferedImage bufferedImage = rasterize(new ByteArrayInputStream(svg.getBytes()), ratio);
         ImageIO.write(bufferedImage, "png", outputFile);
     }

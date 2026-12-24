@@ -44,10 +44,11 @@
  */
 package org.orbisgis.demat;
 
-import com.caoccao.javet.exceptions.JavetException;
+import com.kitfox.svg.SVGException;
 import j2html.tags.UnescapedText;
 
 import java.io.*;
+import java.nio.charset.StandardCharsets;
 
 import static j2html.TagCreator.*;
 
@@ -55,45 +56,49 @@ import static j2html.TagCreator.*;
  * @author Erwan Bocher, CNRS 2023-2024
  */
 public class IOUtils{
-    private static JavascriptEngine javascriptEngine;
-
 
     /**
-     * Run vega-lite js and rasterize the svg spec as PNG
+     * Render the vega-lite spec with the engine ({@link Renderers}) and rasterize the svg as PNG
      *
-     * @param json
-     * @param jsDirectory
-     * @param outputImage
-     * @param delete
-     * @return
-     * @throws IOException
-     * @throws JavetException
+     * @param json the vega-lite spec
+     * @param jsDirectory the demat folder, where an engine can deploy the vega libraries
+     * @param outputImage the PNG file
+     * @param delete true to replace an existing file
+     * @return the absolute path of the file
+     * @throws IOException if the chart cannot be rendered or saved, or if there is no engine
      */
-    static String saveAsPNG(String json, String jsDirectory, File outputImage, boolean delete) throws IOException, JavetException {
-        if(javascriptEngine==null) {
-            javascriptEngine=new JavascriptEngine(jsDirectory);
+    static String saveAsPNG(String json, String jsDirectory, File outputImage, boolean delete) throws IOException {
+        if (outputImage.exists() && delete) {
+            outputImage.delete();
         }
-        javascriptEngine.setDirectory(jsDirectory);
-        return javascriptEngine.savePNG(json, outputImage, delete, 2);
+        String svg = Renderers.get().toSVG(json, jsDirectory);
+        try {
+            new SvgRasterizer().save(svg, 2, outputImage);
+        } catch (SVGException e) {
+            throw new IOException("Cannot save the PNG file", e);
+        }
+        return outputImage.getAbsolutePath();
     }
 
     /**
-     * Run vega-lite js and save into a svg file the spec
+     * Render the vega-lite spec with the engine ({@link Renderers}) and save it into a svg file
      *
-     * @param spec
-     * @param jsDirectory
-     * @param outputSVG
-     * @param delete
-     * @return
-     * @throws IOException
-     * @throws JavetException
+     * @param spec the vega-lite spec
+     * @param jsDirectory the demat folder, where an engine can deploy the vega libraries
+     * @param outputSVG the SVG file
+     * @param delete true to replace an existing file
+     * @return the absolute path of the file
+     * @throws IOException if the chart cannot be rendered or saved, or if there is no engine
      */
-    static String saveAsSVG(String spec, String jsDirectory, File outputSVG, boolean delete) throws IOException, JavetException {
-        if(javascriptEngine==null) {
-            javascriptEngine=new JavascriptEngine(jsDirectory);
+    static String saveAsSVG(String spec, String jsDirectory, File outputSVG, boolean delete) throws IOException {
+        if (outputSVG.exists() && delete) {
+            outputSVG.delete();
         }
-        javascriptEngine.setDirectory(jsDirectory);
-        return javascriptEngine.saveSVG(spec, outputSVG, delete);
+        String svg = Renderers.get().toSVG(spec, jsDirectory);
+        try (Writer writer = new OutputStreamWriter(new FileOutputStream(outputSVG), StandardCharsets.UTF_8)) {
+            writer.write(svg);
+        }
+        return outputSVG.getAbsolutePath();
     }
 
     /**

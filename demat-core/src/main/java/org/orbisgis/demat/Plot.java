@@ -44,7 +44,6 @@
  */
 package org.orbisgis.demat;
 
-import com.caoccao.javet.exceptions.JavetException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import org.orbisgis.data.api.dataset.ITable;
@@ -71,14 +70,14 @@ public class Plot {
     /**
      * Method to transform the VEGA spec as SVG file
      */
-    static public void toSVG(Map spec, String path) throws IOException, JavetException {
+    static public void toSVG(Map spec, String path) throws IOException {
          toSVG(spec, Path.of(path).toFile());
     }
 
     /**
      * Method to transform the VEGA spec as SVG file
      */
-    static public void toSVG(Map spec, File path) throws IOException, JavetException {
+    static public void toSVG(Map spec, File path) throws IOException {
         if (spec == null || spec.isEmpty()) {
             throw new RuntimeException("The input spec cannot be null or empty");
         }
@@ -93,14 +92,14 @@ public class Plot {
     /**
      * Method to transform the VEGA spec as JSON file
      */
-    static public void toJSON(Map spec, String path) throws IOException, JavetException {
+    static public void toJSON(Map spec, String path) throws IOException {
         toJSON(spec,  Path.of(path).toFile());
     }
 
     /**
      * Method to transform the VEGA spec as JSON file
      */
-    static public void toJSON(Map spec, File path) throws IOException, JavetException {
+    static public void toJSON(Map spec, File path) throws IOException {
         if (spec == null || spec.isEmpty()) {
             throw new RuntimeException("The input spec cannot be null or empty");
         }
@@ -115,14 +114,14 @@ public class Plot {
     /**
      * Method to transform the VEGA spec as PNG file
      */
-    static public void toPNG(Map spec, String path) throws IOException, JavetException {
+    static public void toPNG(Map spec, String path) throws IOException {
         toPNG(spec,  Path.of(path).toFile());
     }
 
     /**
      * Method to transform the VEGA spec as PNG file
      */
-    static public void toPNG(Map spec, File path) throws IOException, JavetException {
+    static public void toPNG(Map spec, File path) throws IOException {
         if (spec == null || spec.isEmpty()) {
             throw new RuntimeException("The input spec cannot be null or empty");
         }
@@ -137,7 +136,7 @@ public class Plot {
     /**
      * Method to transform the VEGA spec as HTML file
      */
-    static public void toHTML(Map spec, String path) throws IOException, JavetException {
+    static public void toHTML(Map spec, String path) throws IOException {
         toHTML(spec, Path.of(path).toFile());
     }
 
@@ -146,7 +145,7 @@ public class Plot {
         /**
          * Method to transform the VEGA spec as HTML file
          */
-    static public void toHTML(Map spec, File path) throws IOException, JavetException {
+    static public void toHTML(Map spec, File path) throws IOException {
         if (spec == null || spec.isEmpty()) {
             throw new RuntimeException("The input spec cannot be null or empty");
         }

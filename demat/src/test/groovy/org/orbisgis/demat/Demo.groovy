@@ -6,7 +6,7 @@ import static org.orbisgis.demat.Plot.*
 def spec=[
         "height":500,"width":500,
         "projection":["type" : "albersUsa"],
-        "data":["url": "https://raw.githubusercontent.com/orbisgis/demat/refs/heads/main/src/test/resources/data/us-10m.json",
+        "data":["url": "https://raw.githubusercontent.com/orbisgis/demat/refs/heads/main/demat/src/test/resources/data/us-10m.json",
                 "format": [
                     "type": "topojson",
                     "feature": "counties"
@@ -14,7 +14,7 @@ def spec=[
         "transform": [["lookup": "id",
                        "from": [
                         "data": [
-                                "url": "https://raw.githubusercontent.com/orbisgis/demat/refs/heads/main/src/test/resources/data/unemployment.tsv"],
+                                "url": "https://raw.githubusercontent.com/orbisgis/demat/refs/heads/main/demat/src/test/resources/data/unemployment.tsv"],
                         "key": "id",
                         "fields": ["rate"]]
                       ]],
@@ -31,7 +31,7 @@ def spec=[
 def spec=[
         "height":500,"width":500,
         "projection":["type" : "albersUsa"],
-        "data":["url": "/home/ebocher/Autres/codes/new_demat/demat/src/test/resources/data/us-10m.json",
+        "data":["url": "/home/ebocher/Autres/codes/new_demat/demat/demat/src/test/resources/data/us-10m.json",
                 "format": [
                         "type": "topojson",
                         "feature": "counties"
