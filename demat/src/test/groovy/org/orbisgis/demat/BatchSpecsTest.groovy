@@ -46,6 +46,7 @@ package org.orbisgis.demat
 
 
 import org.junit.jupiter.api.Disabled
+import static org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.CleanupMode
 import org.junit.jupiter.api.io.TempDir
@@ -78,24 +79,30 @@ class BatchSpecsTest {
         List<Path> specs = Files.walk(specs_path)
                 .filter(Files::isRegularFile)
                 .collect(Collectors.toList())
-        specs.each {it->
+        List<String> errors = []
+        int rendered = 0
+        specs.sort().each {it->
             String fileName = it.toFile().getName()
             //Do not draw in svg interactive vega spec
             if(!fileName.startsWith("interactive")) {
-                def jsonSpec = FileUtils.json(it.toFile())
-                replaceDeep(jsonSpec, "data", data_path)
                 try {
+                    def jsonSpec = FileUtils.json(it.toFile())
+                    // the data files of the spec, in the spec (inside the try: a missing file is an error of this spec)
+                    replaceDeep(jsonSpec, "data", data_path)
                     println("Rendering spec ${fileName}")
                     //toJSON(jsonSpec,File.createTempFile(fileName, ".json", folder) )
                     toSVG(jsonSpec, File.createTempFile(fileName, ".svg", folder))
                     //toPNG(jsonSpec, File.createTempFile(fileName, ".png", folder))
-                    println("Spec ${fileName} rendered")
+                    rendered++
                 }
                 catch (Exception ex) {
-                    println("Error on " + it)
+                    errors << "${fileName}: ${ex.getMessage()}".toString()
                 }
             }
         }
+        println("${rendered} specs rendered in ${folder}, ${errors.size()} error(s)")
+        errors.each { println("Error on ${it}") }
+        assertTrue(errors.isEmpty(), "${errors.size()} spec(s) not rendered:\n" + errors.join("\n"))
     }
 
     static def replace (Map data, String key, String data_path) {

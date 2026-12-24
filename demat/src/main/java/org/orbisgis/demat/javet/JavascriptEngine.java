@@ -64,13 +64,23 @@ import java.io.OutputStreamWriter;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.io.IOException;
+import java.io.InputStream;
 
 /**
- * This class uses the javet library to execute javascript code on V8 runtime
+ * This class uses the javet library to execute javascript code on V8 runtime.
+ *
+ * The runtime is a V8 runtime (not a Node.js one): vega and vega-lite need only JavaScript, and the native library
+ * of V8 is lighter. What vega uses and V8 does not have (console, structuredClone, timers) is added by
+ * {@code v8-runtime.js}; the timers are run by {@link #toSVG} once the promises are done, as an event loop would.
  *
  * @author Erwan Bocher, CNRS 2023-2024
  */
 public class JavascriptEngine {
+
+    /** The script adding to V8 what vega needs (console, structuredClone, timers) */
+    static final String V8_RUNTIME = "v8-runtime.js";
+    /** Maximum number of timers run for one chart: vega uses a few to wait for its resources */
+    static final int MAX_TIMERS = 100000;
 
     V8Host v8Host;
     JavetEnginePool<V8Runtime> javetEnginePool;
@@ -84,7 +94,7 @@ public class JavascriptEngine {
      * Initialize JavetEnginePool
      */
     public JavascriptEngine(String jsDirectory) {
-        v8Host = V8Host.getNodeInstance();
+        v8Host = V8Host.getV8Instance();
         javetEnginePool = new JavetEnginePool<>();
         //TODO update -> javetEnginePool.getConfig().setEngineGuardCheckIntervalMillis(1000);
         javetEnginePool.getConfig().setJSRuntimeType(v8Host.getJSRuntimeType());
@@ -107,6 +117,8 @@ public class JavascriptEngine {
         v8Runtime = iJavetEngine.getV8Runtime();
         v8Runtime.allowEval(true);
         try (V8Guard v8Guard = iJavetEngine.getGuard(30000)) {
+            // What vega needs and V8 does not have: console, structuredClone, timers
+            v8Runtime.getExecutor(readResource(V8_RUNTIME)).executeVoid();
             //Loading the vega-lite libs
         v8Runtime.getExecutor(new File(jsDirectory + File.separator + FileUtils.JS_FOLDER + File.separator + FileUtils.JS_FILES[0])).executeVoid();
         v8Runtime.getExecutor(new File(jsDirectory + File.separator + FileUtils.JS_FOLDER + File.separator + FileUtils.JS_FILES[1])).executeVoid();
@@ -138,14 +150,33 @@ public class JavascriptEngine {
         try (V8ValueObject v8ValueObject = v8Runtime.createV8ValueObject()) {
             v8Runtime.getGlobalObject().set("jsonFile", v8ValueObject);
         }
+        // V8 cannot download: the data of the web addresses are put in the spec before
+        try {
+            json = RemoteData.inline(json, jsonMapper);
+        } catch (IOException e) {
+            throw new RuntimeException(e.getMessage(), e);
+        }
         v8Runtime.getGlobalObject().set("jsonFile", json);
         try (V8ValuePromise v8ValuePromise = v8Runtime.getExecutor("svg();").execute()) {
+            // An event loop: the microtasks (promises), then the next timer, until the chart is rendered
             v8Runtime.await();
-            if (v8ValuePromise.isFulfilled()) {
-                V8Value result = v8ValuePromise.getResult();
-                return result.toString();
+            for (int i = 0; i < MAX_TIMERS && v8ValuePromise.isPending(); i++) {
+                if (!v8Runtime.getExecutor("__dematRunTimer();").executeBoolean()) {
+                    break;
+                }
+                v8Runtime.await();
             }
-            throw new RuntimeException("Cannot render the chart as SVG");
+            if (v8ValuePromise.isFulfilled()) {
+                try (V8Value result = v8ValuePromise.getResult()) {
+                    return result.toString();
+                }
+            }
+            if (v8ValuePromise.isRejected()) {
+                try (V8Value error = v8ValuePromise.getResult()) {
+                    throw new RuntimeException("Cannot render the chart as SVG: " + error);
+                }
+            }
+            throw new RuntimeException("Cannot render the chart as SVG: the rendering did not end");
         } finally {
             v8Runtime.getGlobalObject().delete("jsonFile");
         }
@@ -197,6 +228,18 @@ public class JavascriptEngine {
         if (!this.jsDirectory.equals(jsDirectory)) {
             this.jsDirectory = jsDirectory;
             initV8Engine();
+        }
+    }
+
+    /**
+     * @return the text of a resource of this package
+     */
+    static String readResource(String name) throws IOException {
+        try (InputStream input = JavascriptEngine.class.getResourceAsStream(name)) {
+            if (input == null) {
+                throw new IOException("Missing resource " + name);
+            }
+            return new String(input.readAllBytes(), StandardCharsets.UTF_8);
         }
     }
 }

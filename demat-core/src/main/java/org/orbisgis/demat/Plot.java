@@ -237,8 +237,9 @@ public class Plot {
     }
 
     /**
-     * Replace the local file set in data:url to use an internal serializer
-     * that read the file
+     * Replace the local files set in data:url (in the spec, the layers, the lookups...) to use an internal
+     * serializer that read the file. Only the "data" objects: a "url" elsewhere is not a file (the url channel of
+     * the image marks: "encoding": {"url": {"field": ...}}).
      * @param m input map
      */
     static void findDeep(Object m) {
@@ -246,11 +247,10 @@ public class Plot {
             ((List<?>) m).forEach(val -> findDeep(val));
         } else if (m instanceof Map) {
             for (var entry : ((Map<?, ?>) m).entrySet()) {
-                if(entry.getValue() instanceof Map){
+                if ("data".equals(entry.getKey()) && entry.getValue() instanceof Map) {
                     replace((Map) entry.getValue());
-                }else{
-                    findDeep(entry.getValue());
                 }
+                findDeep(entry.getValue());
             }
         }
     }
@@ -260,8 +260,9 @@ public class Plot {
      * @param data input data entry
      */
     static void replace (Map data) {
-        String url = (String) data.get("url");
-        if (url!=null) {
+        Object value = data.get("url");
+        if (value instanceof String) {
+            String url = (String) value;
             if (!url.startsWith("http")) {
                 if (url.endsWith(".json") || url.endsWith(".csv") || url.endsWith(".tsv")|| url.endsWith(".geojson")) {
                     //Let's replace it with by the LocalFile object.

@@ -15,3 +15,6 @@
 - The HTML export writes the page without j2html (dependency removed): a `<!DOCTYPE html>` page in UTF-8, the
   libraries referenced with `file:` URLs (valid on Windows), the spec escaped in the script (a `</script>` in a
   title or a value no more breaks the page)
+- The Javet engine runs V8 without Node.js (native libraries `javet-v8-*` in place of `javet-node-*`, lighter).
+- Local files: only the `data` objects are read (a `url` channel of an image mark no more fails), the data of the
+  lookups and of the nested views too

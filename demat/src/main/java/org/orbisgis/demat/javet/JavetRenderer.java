@@ -50,11 +50,11 @@ import org.orbisgis.demat.VegaRenderer;
 import java.io.IOException;
 
 /**
- * The Javet engine: vega-lite run by the V8 engine of Javet (in a Node.js runtime). Registered with the
+ * The Javet engine: vega-lite run by the V8 engine of Javet (V8 runtime, without Node.js). Registered with the
  * {@link java.util.ServiceLoader}, it is used by demat-core when this module is in the classpath.
  *
  * Javet needs its native library for the system: the module declares the ones of Linux and Windows (x86_64);
- * another system needs its Javet library (com.caoccao.javet:javet-node-macos-arm64...).
+ * another system needs its Javet library (com.caoccao.javet:javet-v8-macos-arm64...).
  *
  * @author Erwan Bocher, CNRS 2023-2026
  */

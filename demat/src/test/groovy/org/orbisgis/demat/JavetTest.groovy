@@ -72,7 +72,7 @@ class JavetTest {
                 encoding : [x : [field:"a",axis:[LabelAngle:0],type:"nominal"],
                             y:  [field:"b","type":"quantitative"]]]
 
-        V8Host v8Host = V8Host.getNodeInstance()
+        V8Host v8Host = V8Host.getV8Instance()
         JavetEnginePool<V8Runtime> javetEnginePool = new JavetEnginePool<>()
         javetEnginePool.getConfig().setEngineGuardCheckIntervalMillis(1000)
         javetEnginePool.getConfig().setJSRuntimeType(v8Host.getJSRuntimeType())

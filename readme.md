@@ -23,12 +23,12 @@ specifications: orbisdata is an optional dependency, the applications using it h
 
 ## Native libraries of Javet
 
-Javet runs V8 with a native library, one per system (`javet-node-<os>-<arch>`). `demat` declares the ones of Linux and
+Javet runs V8 (without Node.js) with a native library, one per system (`javet-v8-<os>-<arch>`). `demat` declares the ones of Linux and
 Windows (x86_64). To download only the one of your system, or to use another system (macOS, ARM), exclude them and add
 yours:
 
 ```groovy
-@GrabExclude('com.caoccao.javet:javet-node-windows-x86_64')
+@GrabExclude('com.caoccao.javet:javet-v8-windows-x86_64')
 @Grab(group = 'org.orbisgis', module = 'demat', version = '1.0.2')
 ```
 
@@ -40,11 +40,14 @@ yours:
     <exclusions>
         <exclusion>
             <groupId>com.caoccao.javet</groupId>
-            <artifactId>javet-node-windows-x86_64</artifactId>
+            <artifactId>javet-v8-windows-x86_64</artifactId>
         </exclusion>
     </exclusions>
 </dependency>
 ```
+
+The data read from a web address (`"data": {"url": "https://..."}`) are downloaded by demat before the rendering:
+the V8 runtime cannot download.
 
 ## Another engine
 
